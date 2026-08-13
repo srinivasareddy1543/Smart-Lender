@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Lender - Exploratory Data Analysis & Model Insights{% endblock %}
+
+{% block content %}
+<div class="hero-section" style="padding-bottom: 1.5rem;">
+  <div class="badge-tag">
+    <i class="fa-solid fa-chart-pie"></i> Visual Analytics & Model Insights
+  </div>
+  <h1 class="hero-title">Exploratory Data Analysis <span class="gradient-text">& Model Visuals</span></h1>
+  <p class="hero-subtitle">Visualizing key attribute relationships, feature importance drivers, and benchmark accuracy charts.</p>
+</div>
+
+<div class="eda-gallery">
+  <!-- Plot 1: Feature Importance -->
+  <div class="glass-panel eda-img-card">
+    <h3 class="gradient-text" style="font-size: 1.3rem;"><i class="fa-solid fa-ranking-star"></i> XGBoost Feature Importance</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Credit History, Applicant Income, and Loan Amount are the strongest drivers influencing loan approvals.
+    </p>
+    <img src="{{ url_for('static', filename='plots/feature_importance.png') }}" alt="XGBoost Feature Importance">
+  </div>
+
+  <!-- Plot 2: Model Comparison -->
+  <div class="glass-panel eda-img-card">
+    <h3 class="gradient-text-cyan" style="font-size: 1.3rem;"><i class="fa-solid fa-chart-column"></i> Algorithm Performance Comparison</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Benchmarking Decision Tree, Random Forest, KNN, and XGBoost training vs testing accuracies.
+    </p>
+    <img src="{{ url_for('static', filename='plots/model_comparison.png') }}" alt="Model Accuracy Comparison">
+  </div>
+
+  <!-- Plot 3: Count Plots -->
+  <div class="glass-panel eda-img-card">
+    <h3 style="font-size: 1.3rem; color: #818cf8;"><i class="fa-solid fa-chart-bar"></i> Loan Approval Class Distributions</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Analyzing approval proportions across Gender, Education, Credit History, and Property Region.
+    </p>
+    <img src="{{ url_for('static', filename='plots/count_plots.png') }}" alt="Attribute Count Plots">
+  </div>
+
+  <!-- Plot 4: Distribution Plots -->
+  <div class="glass-panel eda-img-card">
+    <h3 style="font-size: 1.3rem; color: #34d399;"><i class="fa-solid fa-wave-square"></i> Financial Metric Distributions</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Distribution and Kernel Density Estimation (KDE) for Applicant Income and Loan Amount.
+    </p>
+    <img src="{{ url_for('static', filename='plots/distribution_plots.png') }}" alt="Income & Loan Distributions">
+  </div>
+
+  <!-- Plot 5: Correlation Heatmap -->
+  <div class="glass-panel eda-img-card" style="grid-column: 1 / -1;">
+    <h3 style="font-size: 1.3rem; color: #f472b6;"><i class="fa-solid fa-fire"></i> Feature Correlation Matrix</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted);">
+      Heatmap demonstrating multi-collinearity and linear relationships between processed features.
+    </p>
+    <img src="{{ url_for('static', filename='plots/correlation_heatmap.png') }}" alt="Correlation Heatmap" style="max-width: 800px; margin: 1rem auto 0; display: block;">
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{
+    "Decision Tree": {
+        "train_accuracy": 96.65,
+        "test_accuracy": 93.33,
+        "precision": 95.65,
+        "recall": 96.7,
+        "f1_score": 96.17,
+        "confusion_matrix": [
+            [
+                10,
+                4
+            ],
+            [
+                3,
+                88
+            ]
+        ]
+    },
+    "Random Forest": {
+        "train_accuracy": 96.65,
+        "test_accuracy": 93.33,
+        "precision": 95.65,
+        "recall": 96.7,
+        "f1_score": 96.17,
+        "confusion_matrix": [
+            [
+                10,
+                4
+            ],
+            [
+                3,
+                88
+            ]
+        ]
+    },
+    "K-Nearest Neighbors": {
+        "train_accuracy": 91.87,
+        "test_accuracy": 94.29,
+        "precision": 93.81,
+        "recall": 100.0,
+        "f1_score": 96.81,
+        "confusion_matrix": [
+            [
+                8,
+                6
+            ],
+            [
+                0,
+                91
+            ]
+        ]
+    },
+    "XGBoost": {
+        "train_accuracy": 97.61,
+        "test_accuracy": 95.24,
+        "precision": 94.79,
+        "recall": 100.0,
+        "f1_score": 97.33,
+        "confusion_matrix": [
+            [
+                9,
+                5
+            ],
+            [
+                0,
+                91
+            ]
+        ]
+    }
+}

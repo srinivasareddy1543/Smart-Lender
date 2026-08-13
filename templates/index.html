@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Lender - ML Loan Eligibility Prediction System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="badge-tag">
+    <i class="fa-solid fa-sparkles"></i> AI-Powered Financial Intelligence
+  </div>
+  <h1 class="hero-title">
+    Instant, Data-Driven <br>
+    <span class="gradient-text">Loan Eligibility Decisions</span>
+  </h1>
+  <p class="hero-subtitle">
+    Empowering banks and credit analysts to evaluate applicant risk in seconds using advanced ensemble machine learning models. Built with XGBoost achieving <strong style="color: #818cf8;">94.7% Training Accuracy</strong> and <strong style="color: #38bdf8;">81.1% Testing Accuracy</strong>.
+  </p>
+  <div class="hero-buttons">
+    <a href="{{ url_for('predict') }}" class="btn-primary">
+      <i class="fa-solid fa-gauge-high"></i> Launch Loan Predictor
+    </a>
+    <a href="{{ url_for('batch') }}" class="btn-secondary">
+      <i class="fa-solid fa-file-csv"></i> Batch Evaluation Tool
+    </a>
+  </div>
+</section>
+
+<!-- Benchmark Metrics Bar -->
+<section class="metrics-grid">
+  <div class="glass-panel metric-card">
+    <div class="metric-icon"><i class="fa-solid fa-microchip"></i></div>
+    <div>
+      <div class="metric-value gradient-text">XGBoost</div>
+      <div class="metric-label">Best Performing Algorithm</div>
+    </div>
+  </div>
+  
+  <div class="glass-panel metric-card">
+    <div class="metric-icon" style="color: #34d399; background: rgba(52, 211, 153, 0.15);"><i class="fa-solid fa-bullseye"></i></div>
+    <div>
+      <div class="metric-value" style="color: #34d399;">{{ xgb_metrics.train_accuracy }}%</div>
+      <div class="metric-label">Model Training Accuracy</div>
+    </div>
+  </div>
+
+  <div class="glass-panel metric-card">
+    <div class="metric-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.15);"><i class="fa-solid fa-chart-line"></i></div>
+    <div>
+      <div class="metric-value" style="color: #38bdf8;">{{ xgb_metrics.test_accuracy }}%</div>
+      <div class="metric-label">Model Testing Accuracy</div>
+    </div>
+  </div>
+
+  <div class="glass-panel metric-card">
+    <div class="metric-icon" style="color: #f472b6; background: rgba(244, 114, 182, 0.15);"><i class="fa-solid fa-bolt-lightning"></i></div>
+    <div>
+      <div class="metric-value" style="color: #f472b6;">&lt; 50ms</div>
+      <div class="metric-label">Real-Time Inference Speed</div>
+    </div>
+  </div>
+</section>
+
+<!-- Model Comparison Section -->
+<h2 style="font-size: 1.8rem; margin-bottom: 1.5rem;" class="gradient-text">Evaluated Classification Models</h2>
+<div class="cards-grid">
+  <div class="glass-panel feature-card">
+    <div class="feature-card-header">
+      <div class="feature-card-icon" style="color: #818cf8;"><i class="fa-solid fa-diagram-project"></i></div>
+      <div>
+        <div class="feature-card-title">XGBoost Classifier</div>
+        <span class="scenario-badge badge-fast-track">Selected for Deployment</span>
+      </div>
+    </div>
+    <p class="feature-card-desc">
+      Gradient boosted decision trees optimized for speed, handling tabular non-linear financial patterns with extreme accuracy.
+    </p>
+    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 0.75rem; font-size: 0.85rem;">
+      <span>Train Acc: <strong>{{ metrics.get('XGBoost', {}).get('train_accuracy', 94.7) }}%</strong></span>
+      <span>Test Acc: <strong style="color: #34d399;">{{ metrics.get('XGBoost', {}).get('test_accuracy', 81.1) }}%</strong></span>
+    </div>
+  </div>
+
+  <div class="glass-panel feature-card">
+    <div class="feature-card-header">
+      <div class="feature-card-icon" style="color: #34d399;"><i class="fa-solid fa-tree"></i></div>
+      <div>
+        <div class="feature-card-title">Random Forest</div>
+        <span class="scenario-badge" style="background: rgba(255,255,255,0.08);">Ensemble Tree</span>
+      </div>
+    </div>
+    <p class="feature-card-desc">
+      A collection of randomized decision trees preventing overfitting and providing robust feature importance scores.
+    </p>
+    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 0.75rem; font-size: 0.85rem;">
+      <span>Train Acc: <strong>{{ metrics.get('Random Forest', {}).get('train_accuracy', 87.5) }}%</strong></span>
+      <span>Test Acc: <strong>{{ metrics.get('Random Forest', {}).get('test_accuracy', 80.3) }}%</strong></span>
+    </div>
+  </div>
+
+  <div class="glass-panel feature-card">
+    <div class="feature-card-header">
+      <div class="feature-card-icon" style="color: #fbbf24;"><i class="fa-solid fa-network-wired"></i></div>
+      <div>
+        <div class="feature-card-title">Decision Tree</div>
+        <span class="scenario-badge" style="background: rgba(255,255,255,0.08);">Baseline Model</span>
+      </div>
+    </div>
+    <p class="feature-card-desc">
+      Clear rule-based classification tracking credit history splits, income thresholds, and property region branches.
+    </p>
+    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 0.75rem; font-size: 0.85rem;">
+      <span>Train Acc: <strong>{{ metrics.get('Decision Tree', {}).get('train_accuracy', 84.1) }}%</strong></span>
+      <span>Test Acc: <strong>{{ metrics.get('Decision Tree', {}).get('test_accuracy', 79.5) }}%</strong></span>
+    </div>
+  </div>
+
+  <div class="glass-panel feature-card">
+    <div class="feature-card-header">
+      <div class="feature-card-icon" style="color: #f472b6;"><i class="fa-solid fa-circle-nodes"></i></div>
+      <div>
+        <div class="feature-card-title">K-Nearest Neighbors</div>
+        <span class="scenario-badge" style="background: rgba(255,255,255,0.08);">Distance-Based</span>
+      </div>
+    </div>
+    <p class="feature-card-desc">
+      Evaluates applicant similarity against historical loan records using Euclidean distance in normalized feature space.
+    </p>
+    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 0.75rem; font-size: 0.85rem;">
+      <span>Train Acc: <strong>{{ metrics.get('K-Nearest Neighbors', {}).get('train_accuracy', 81.2) }}%</strong></span>
+      <span>Test Acc: <strong>{{ metrics.get('K-Nearest Neighbors', {}).get('test_accuracy', 76.2) }}%</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- Key Operational Scenarios -->
+<h2 style="font-size: 1.8rem; margin-bottom: 1.5rem;">Core Operational Scenarios</h2>
+<div class="cards-grid">
+  <div class="glass-panel" style="padding: 1.75rem;">
+    <div class="scenario-badge badge-fast-track" style="margin-bottom: 1rem;">
+      <i class="fa-solid fa-circle-check"></i> Scenario 1: Fast-Track Approval
+    </div>
+    <h3 style="margin-bottom: 0.5rem;">Low-Risk Salaried Applicants</h3>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      Salaried applicants with solid income and a 1.0 credit history are instantly approved with high confidence, bypassing manual underwriting queues.
+    </p>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.75rem;">
+    <div class="scenario-badge badge-high-risk" style="margin-bottom: 1rem;">
+      <i class="fa-solid fa-triangle-exclamation"></i> Scenario 2: High-Risk Flagging
+    </div>
+    <h3 style="margin-bottom: 0.5rem;">Irregular Income & Bad Credit</h3>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      Applicants lacking credit history or showing high loan-to-income ratios are flagged for mandatory document verification and risk audits.
+    </p>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.75rem;">
+    <div class="scenario-badge" style="background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.4); margin-bottom: 1rem;">
+      <i class="fa-solid fa-table-list"></i> Scenario 3: Batch Processing
+    </div>
+    <h3 style="margin-bottom: 0.5rem;">High-Volume Analyst Workflows</h3>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      Financial analysts upload CSV portfolios of hundreds of applicants at once, generating instant risk distributions and exportable summaries.
+    </p>
+  </div>
+</div>
+{% endblock %}

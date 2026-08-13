@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Lender - Single Loan Predictor{% endblock %}
+
+{% block content %}
+<div class="hero-section" style="padding-bottom: 1.5rem;">
+  <div class="badge-tag">
+    <i class="fa-solid fa-calculator"></i> Real-Time Risk Engine
+  </div>
+  <h1 class="hero-title">Single Applicant <span class="gradient-text">Eligibility Assessment</span></h1>
+  <p class="hero-subtitle">Enter applicant financial metrics below or load preset test scenarios.</p>
+
+  <!-- Scenario Quick Loaders -->
+  <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+    <button type="button" id="btn-scenario-1" class="btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1.2rem;">
+      <i class="fa-solid fa-bolt" style="color: #38bdf8;"></i> Load Scenario 1 (Low-Risk Fast Track)
+    </button>
+    <button type="button" id="btn-scenario-2" class="btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1.2rem;">
+      <i class="fa-solid fa-triangle-exclamation" style="color: #fbbf24;"></i> Load Scenario 2 (High Risk Flag)
+    </button>
+  </div>
+</div>
+
+<div class="glass-panel form-container">
+  <form action="{{ url_for('predict') }}" method="POST">
+    <div class="form-grid">
+      <!-- Gender -->
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select name="Gender" class="form-select">
+          <option value="Male" {% if result and result.inputs.Gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if result and result.inputs.Gender == 'Female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+
+      <!-- Married -->
+      <div class="form-group">
+        <label class="form-label">Marital Status</label>
+        <select name="Married" class="form-select">
+          <option value="Yes" {% if result and result.inputs.Married == 'Yes' %}selected{% endif %}>Married</option>
+          <option value="No" {% if result and result.inputs.Married == 'No' %}selected{% endif %}>Single / Unmarried</option>
+        </select>
+      </div>
+
+      <!-- Dependents -->
+      <div class="form-group">
+        <label class="form-label">Number of Dependents</label>
+        <select name="Dependents" class="form-select">
+          <option value="0" {% if result and result.inputs.Dependents == '0' %}selected{% endif %}>0 Dependents</option>
+          <option value="1" {% if result and result.inputs.Dependents == '1' %}selected{% endif %}>1 Dependent</option>
+          <option value="2" {% if result and result.inputs.Dependents == '2' %}selected{% endif %}>2 Dependents</option>
+          <option value="3+" {% if result and result.inputs.Dependents == '3+' %}selected{% endif %}>3+ Dependents</option>
+        </select>
+      </div>
+
+      <!-- Education -->
+      <div class="form-group">
+        <label class="form-label">Education Qualification</label>
+        <select name="Education" class="form-select">
+          <option value="Graduate" {% if result and result.inputs.Education == 'Graduate' %}selected{% endif %}>Graduate Degree</option>
+          <option value="Not Graduate" {% if result and result.inputs.Education == 'Not Graduate' %}selected{% endif %}>Not Graduate</option>
+        </select>
+      </div>
+
+      <!-- Self Employed -->
+      <div class="form-group">
+        <label class="form-label">Employment Type</label>
+        <select name="Self_Employed" class="form-select">
+          <option value="No" {% if result and result.inputs.Self_Employed == 'No' %}selected{% endif %}>Salaried / Employed</option>
+          <option value="Yes" {% if result and result.inputs.Self_Employed == 'Yes' %}selected{% endif %}>Self-Employed / Business</option>
+        </select>
+      </div>
+
+      <!-- Credit History -->
+      <div class="form-group">
+        <label class="form-label">Credit History <span class="hint">(Crucial Metric)</span></label>
+        <select name="Credit_History" class="form-select" style="border-color: rgba(99, 102, 241, 0.4);">
+          <option value="1.0" {% if result and result.inputs.Credit_History == 1.0 %}selected{% endif %}>1.0 - Good Credit History (No Debts/Defaults)</option>
+          <option value="0.0" {% if result and result.inputs.Credit_History == 0.0 %}selected{% endif %}>0.0 - Poor / Unrecorded Credit History</option>
+        </select>
+      </div>
+
+      <!-- Applicant Income -->
+      <div class="form-group">
+        <label class="form-label">Applicant Monthly Income ($)</label>
+        <input type="number" name="ApplicantIncome" class="form-control" placeholder="e.g. 5000" value="{{ result.inputs.ApplicantIncome if result else 5849 }}" required>
+      </div>
+
+      <!-- Coapplicant Income -->
+      <div class="form-group">
+        <label class="form-label">Co-Applicant Monthly Income ($)</label>
+        <input type="number" name="CoapplicantIncome" class="form-control" placeholder="e.g. 1500" value="{{ result.inputs.CoapplicantIncome if result else 1500 }}" required>
+      </div>
+
+      <!-- Loan Amount -->
+      <div class="form-group">
+        <label class="form-label">Requested Loan Amount ($ Thousands)</label>
+        <input type="number" name="LoanAmount" class="form-control" placeholder="e.g. 150 ($150,000)" value="{{ result.inputs.LoanAmount if result else 140 }}" required>
+      </div>
+
+      <!-- Loan Term -->
+      <div class="form-group">
+        <label class="form-label">Loan Term (Months)</label>
+        <select name="Loan_Amount_Term" class="form-select">
+          <option value="360" {% if result and result.inputs.Loan_Amount_Term == 360 %}selected{% endif %}>360 Months (30 Years)</option>
+          <option value="240" {% if result and result.inputs.Loan_Amount_Term == 240 %}selected{% endif %}>240 Months (20 Years)</option>
+          <option value="180" {% if result and result.inputs.Loan_Amount_Term == 180 %}selected{% endif %}>180 Months (15 Years)</option>
+          <option value="120" {% if result and result.inputs.Loan_Amount_Term == 120 %}selected{% endif %}>120 Months (10 Years)</option>
+          <option value="60" {% if result and result.inputs.Loan_Amount_Term == 60 %}selected{% endif %}>60 Months (5 Years)</option>
+        </select>
+      </div>
+
+      <!-- Property Area -->
+      <div class="form-group">
+        <label class="form-label">Property Location</label>
+        <select name="Property_Area" class="form-select">
+          <option value="Urban" {% if result and result.inputs.Property_Area == 'Urban' %}selected{% endif %}>Urban Area</option>
+          <option value="Semiurban" {% if result and result.inputs.Property_Area == 'Semiurban' %}selected{% endif %}>Semiurban Area</option>
+          <option value="Rural" {% if result and result.inputs.Property_Area == 'Rural' %}selected{% endif %}>Rural Area</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center;">
+      <button type="submit" class="btn-primary" style="width: 100%; max-width: 400px; padding: 1rem;">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Predict Loan Eligibility
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Prediction Results Showcase -->
+{% if result %}
+<div class="glass-panel result-card">
+  <div class="result-status-header">
+    <div>
+      <span class="status-badge {% if result.status == 'APPROVED' %}approved{% else %}rejected{% endif %}">
+        <i class="fa-solid {% if result.status == 'APPROVED' %}fa-circle-check{% else %}fa-circle-xmark{% endif %}"></i>
+        Loan {{ result.status }}
+      </span>
+      {% if result.is_fast_track %}
+        <span class="scenario-badge badge-fast-track" style="margin-left: 0.75rem;">
+          <i class="fa-solid fa-bolt"></i> Fast-Track Approved
+        </span>
+      {% endif %}
+      {% if result.is_high_risk %}
+        <span class="scenario-badge badge-high-risk" style="margin-left: 0.75rem;">
+          <i class="fa-solid fa-triangle-exclamation"></i> High Risk Flag
+        </span>
+      {% endif %}
+    </div>
+
+    <div style="text-align: right;">
+      <div style="font-size: 0.85rem; color: var(--text-muted);">XGBoost Confidence</div>
+      <div style="font-size: 1.6rem; font-weight: 800; font-family: var(--font-heading);" class="gradient-text">
+        {{ result.confidence }}%
+      </div>
+    </div>
+  </div>
+
+  <div class="gauge-container">
+    <div style="width: 100%; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">
+      <span style="color: #f87171;">High Rejection Probability (0%)</span>
+      <span style="color: #34d399;">High Approval Probability (100%)</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill {% if result.status == 'APPROVED' %}fill-success{% else %}fill-danger{% endif %}" data-width="{{ result.probability }}" style="width: 0%;"></div>
+    </div>
+    <div style="margin-top: 0.75rem; font-size: 0.95rem; color: var(--text-muted);">
+      Inference Score: <strong>{{ result.probability }}% Approval Likelihood</strong> | {{ result.risk_level }}
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; padding: 1rem; background: rgba(10, 15, 26, 0.5); border-radius: var(--radius-md);">
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim);">Combined Monthly Income</div>
+      <div style="font-size: 1.2rem; font-weight: 700; color: #818cf8;">${{ "{:,.0f}".format(result.total_income) }} / mo</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim);">Loan Requested</div>
+      <div style="font-size: 1.2rem; font-weight: 700; color: #38bdf8;">${{ "{:,.0f}".format(result.inputs.LoanAmount * 1000) }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-dim);">Credit Record</div>
+      <div style="font-size: 1.2rem; font-weight: 700; color: {% if result.inputs.Credit_History == 1.0 %}#34d399{% else %}#f87171{% endif %};">
+        {% if result.inputs.Credit_History == 1.0 %}Good (1.0){% else %}Poor (0.0){% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if result.recommendations %}
+    <div style="border-top: 1px solid var(--border-glass); padding-top: 1rem;">
+      <h4 style="font-size: 1rem; margin-bottom: 0.5rem; color: #a5b4fc;"><i class="fa-solid fa-lightbulb"></i> Underwriting Recommendations:</h4>
+      <ul style="padding-left: 1.25rem; color: var(--text-muted); font-size: 0.9rem;">
+        {% for rec in result.recommendations %}
+          <li style="margin-bottom: 0.3rem;">{{ rec }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

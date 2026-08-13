@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Lender - Batch Applicant Evaluation Tool{% endblock %}
+
+{% block content %}
+<div class="hero-section" style="padding-bottom: 1.5rem;">
+  <div class="badge-tag">
+    <i class="fa-solid fa-layer-group"></i> Scenario 3: Portfolio Analyst Portal
+  </div>
+  <h1 class="hero-title">High-Volume <span class="gradient-text">Batch Loan Evaluation</span></h1>
+  <p class="hero-subtitle">Upload a CSV portfolio of loan applicants to execute parallel XGBoost model predictions.</p>
+</div>
+
+<div class="glass-panel form-container" style="max-width: 720px; text-align: center;">
+  <form action="{{ url_for('batch') }}" method="POST" enctype="multipart/form-data">
+    <div style="border: 2px dashed rgba(99, 102, 241, 0.4); padding: 2.5rem 1.5rem; border-radius: var(--radius-md); background: rgba(10, 15, 26, 0.4); margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: #818cf8; margin-bottom: 1rem;"></i>
+      <h3 style="margin-bottom: 0.5rem;">Upload Applicant CSV File</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+        File must contain headers: <code>Applicant_ID, Gender, Married, Dependents, Education, Self_Employed, ApplicantIncome, CoapplicantIncome, LoanAmount, Loan_Amount_Term, Credit_History, Property_Area</code>
+      </p>
+      <input type="file" name="csv_file" accept=".csv" class="form-control" style="max-width: 380px; margin: 0 auto;">
+    </div>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <button type="submit" class="btn-primary">
+        <i class="fa-solid fa-play"></i> Evaluate Uploaded CSV
+      </button>
+      <button type="submit" name="use_demo" value="true" class="btn-secondary">
+        <i class="fa-solid fa-flask"></i> Run Demo Portfolio (7 Applicants)
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if batch_results %}
+<section style="margin-top: 3rem;">
+  <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem;" class="gradient-text">Portfolio Analysis Summary</h2>
+  
+  <div class="metrics-grid">
+    <div class="glass-panel metric-card">
+      <div class="metric-icon" style="color: #818cf8;"><i class="fa-solid fa-users"></i></div>
+      <div>
+        <div class="metric-value">{{ summary.total }}</div>
+        <div class="metric-label">Total Applicants Scored</div>
+      </div>
+    </div>
+
+    <div class="glass-panel metric-card">
+      <div class="metric-icon" style="color: #34d399; background: rgba(52, 211, 153, 0.15);"><i class="fa-solid fa-circle-check"></i></div>
+      <div>
+        <div class="metric-value" style="color: #34d399;">{{ summary.approval_rate }}%</div>
+        <div class="metric-label">Approval Rate ({{ summary.approved }} Approved)</div>
+      </div>
+    </div>
+
+    <div class="glass-panel metric-card">
+      <div class="metric-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.15);"><i class="fa-solid fa-bolt"></i></div>
+      <div>
+        <div class="metric-value" style="color: #38bdf8;">{{ summary.fast_track }}</div>
+        <div class="metric-label">Fast-Track Approvals</div>
+      </div>
+    </div>
+
+    <div class="glass-panel metric-card">
+      <div class="metric-icon" style="color: #fbbf24; background: rgba(251, 191, 36, 0.15);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div>
+        <div class="metric-value" style="color: #fbbf24;">{{ summary.high_risk }}</div>
+        <div class="metric-label">High Risk Flagged</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.5rem; margin-top: 1.5rem;">
+    <h3 style="font-size: 1.25rem; margin-bottom: 1rem;"><i class="fa-solid fa-list-check"></i> Detailed Evaluation Results</h3>
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Applicant ID</th>
+            <th>Monthly Income</th>
+            <th>Loan Requested</th>
+            <th>Credit History</th>
+            <th>XGBoost Score</th>
+            <th>Status</th>
+            <th>Operational Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in batch_results %}
+            <tr>
+              <td><strong>{{ row.Applicant_ID }}</strong></td>
+              <td>{{ row.Income }}</td>
+              <td>{{ row.LoanAmount }}</td>
+              <td>{{ row.CreditHistory }}</td>
+              <td><strong style="color: #818cf8;">{{ row.Probability }}</strong></td>
+              <td>
+                <span class="status-badge {% if row.Status == 'APPROVED' %}approved{% else %}rejected{% endif %}" style="font-size: 0.75rem; padding: 0.3rem 0.8rem;">
+                  {{ row.Status }}
+                </span>
+              </td>
+              <td>
+                <span class="scenario-badge badge-{{ row.BadgeClass }}">
+                  {{ row.Flag }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

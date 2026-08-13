@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Lender - ML Loan Eligibility Platform{% endblock %}</title>
+  <meta name="description" content="AI-powered real-time loan eligibility prediction system using XGBoost, Random Forest, Decision Tree, and KNN.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" class="nav-brand">
+      <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <span>Smart <span class="gradient-text">Lender</span></span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"><i class="fa-solid fa-house"></i> Home</a></li>
+      <li><a href="{{ url_for('predict') }}" class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}"><i class="fa-solid fa-calculator"></i> Single Predictor</a></li>
+      <li><a href="{{ url_for('batch') }}" class="nav-link {% if request.endpoint == 'batch' %}active{% endif %}"><i class="fa-solid fa-layer-group"></i> Batch Analyst</a></li>
+      <li><a href="{{ url_for('eda') }}" class="nav-link {% if request.endpoint == 'eda' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> EDA Insights</a></li>
+    </ul>
+
+    <a href="{{ url_for('predict') }}" class="nav-cta">
+      <i class="fa-solid fa-bolt"></i> Evaluate Loan
+    </a>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="main-wrapper">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="glass-panel" style="padding: 1rem 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--accent-{{ category if category != 'danger' else 'danger' }}); color: var(--text-main);">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 <strong>Smart Lender AI</strong>. Powered by Python, Flask, XGBoost & Scikit-learn.</p>
+    <p style="font-size: 0.8rem; margin-top: 0.3rem;">Engineered for Financial Institutions & Credit Officers | Deployable on IBM Cloud</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
